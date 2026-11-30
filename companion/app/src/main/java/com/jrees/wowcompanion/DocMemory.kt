@@ -24,6 +24,7 @@ object DocMemory {
         "party", "partycfg", "taxinet", "chat", "quests", "questwin", "mapwin", "radial", "sradial", "smartor", "auras", "interact",
         "dialogs", "pvp", "hub", "lay", "character", "social", "gf", "spells", "prof", "profrec", "calendar", "macros", "talents",
         "talentsel", "padmap", "castbar",
+        "lsguide",                                                    // LevelSmith_DSForever: the guide card (its last one is the state)
     )
 
     /** answers, presses, events and current-only words: never kept (a replayed one does nothing, or acts only while current) */
