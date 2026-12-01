@@ -33,7 +33,7 @@ jobs:
           if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = $env:ANDROID_SDK_ROOT }
           "ANDROID_HOME=$env:ANDROID_HOME" | Out-File -FilePath $env:GITHUB_ENV -Append
           $sdkm = Join-Path $env:ANDROID_HOME 'cmdline-tools/latest/bin/sdkmanager.bat'
-          'y`n' * 20 | & $sdkm --licenses | Out-Null
+          ("y`n" * 20) | & $sdkm --licenses | Out-Null
           & $sdkm --install 'ndk;27.2.12479018' 'platforms;android-36' 'build-tools;36.1.0' | Out-Host
           if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) { choco install ninja -y --no-progress | Out-Host }
           python -m pip install --quiet zstandard
