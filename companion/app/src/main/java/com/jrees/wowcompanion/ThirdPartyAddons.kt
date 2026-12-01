@@ -263,8 +263,8 @@ object ThirdPartyAddons {
     val LEVELSMITH = Addon(
         id = "levelsmith", title = "LevelSmith",
         what = "Step-by-step profession leveling, 1 to 300; its guide card shows in the Professions room",
-        by = "Pythagorean", license = "All rights reserved", repo = "tsnider92/LevelSmith", version = "0.9.4",
-        core = Pkg("0.9.4", "LevelSmith-DSForever-0.9.4.zip", 76_426L, "8506cfb6d1d104ba7d4d8e538f455f5f651cc0dfe69b605eac38aec8c39fb2c9",
+        by = "Pythagorean", license = "All rights reserved", repo = "tsnider92/LevelSmith", version = "0.9.7",
+        core = Pkg("0.9.7", "LevelSmith-DSForever-0.9.7.zip", 79_295L, "a7b8b38bcb5ff49d513f8d0a2b04c9cd953f2274bc6e85e0b40864f33458302d",
             listOf("LevelSmith", "LevelSmith_DSForever"), follow = follow("", "LevelSmith-DSForever-")),
         space = Regex("""LevelSmith(_DSForever)?"""), scan = listOf("LevelSmith_DSForever"), needs = quoted("lsguide"))
 
