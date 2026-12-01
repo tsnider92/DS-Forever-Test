@@ -42,6 +42,10 @@ jobs:
         shell: pwsh
         run: ./tools/bootstrap.ps1
 
+      - name: Browser-login helper (built from source, as the README asks)
+        shell: bash
+        run: bash tools/wow-session-bridge/build_dsf.sh "$(cygpath -u "$RUNNER_TEMP")/toolchains"
+
       - name: Build the test APK
         shell: pwsh
         run: ./gradlew.bat :app:assembleModernDebug -PdsfTest=1 --no-daemon
