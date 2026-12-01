@@ -368,6 +368,24 @@ class ProfessionsView(c: Context) : FrameLayout(c), BLeadsHome, RoomKeep {
         }
     }
 
+    /**
+     * LEVELSMITH'S PICK (add-on LevelSmith_DSForever, `{"type":"lspick"}`): the player clicked a recipe in LevelSmith on the top screen.
+     * On the Thor the recipe that gets crafted is the one chosen here (Create acts on it), so the room chooses it too: the open
+     * profession's page (else the page shown), that recipe chosen (by id, else by name), the list scrolled to it. Nothing is crafted.
+     */
+    fun pickFromLevelSmith(rid: Int, name: String?) {
+        val id = ProfessionsStore.overview?.open?.takeIf { it != 0 } ?: viewed
+        if (id == 0) return
+        val book = ProfessionsStore.book(id) ?: return
+        val r = book.recipe(rid) ?: name?.let { n -> book.recipes.firstOrNull { it.name.equals(n, ignoreCase = true) } } ?: return
+        if (viewed != id) goTo(id)
+        // a filter or search that hides it would leave it chosen but off the list: clear them
+        if (rows(book).none { it is M.Row.Item && it.recipe.id == r.id }) { search.setText(""); onlyMakeable = false; onlySkillUp = false }
+        choose(book, r.id)
+        focus = Fk.Rec(r.id); lastRow = focus
+        board.postDelayed({ keepInView(); board.invalidate() }, 60)
+    }
+
     /** the no-action tap that makes the addon select the recipe on screen; at most one every 2 s per recipe */
     private fun syncSelection() {
         if (!isShown || viewed == 0) return

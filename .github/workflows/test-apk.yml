@@ -48,6 +48,12 @@ jobs:
 
       - name: Build the test APK
         shell: pwsh
+        env:
+          # the public TEST key (tools/test-signing/README.md): every test build signed the same, so each installs over the last
+          WC_KEYSTORE: ${{ github.workspace }}/tools/test-signing/dsforever-test.jks
+          WC_KEYSTORE_PASS: dsforevertest
+          WC_KEY_ALIAS: dsftest
+          WC_KEY_PASS: dsforevertest
         run: ./gradlew.bat :app:assembleModernDebug -PdsfTest=1 --no-daemon
 
       - name: Publish it as a pre-release
