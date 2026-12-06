@@ -1,0 +1,69 @@
+# DS FOREVER TEST BUILD (LevelSmith's fork): builds a debug APK that installs BESIDE the real DS Forever
+# (package app.dsforever.companion.test, named "DS Forever Test", no self-update) and publishes it as a pre-release
+# named test-<run number>, so the Thor can download it from the Releases page.
+# Runs on a push to the "levelsmith" branch, or by hand from the Actions tab (Run workflow).
+name: Test APK
+
+on:
+  push:
+    branches:
+      - levelsmith
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK pieces (NDK 27.2.12479018, platform 36, build-tools 36.1.0)
+        shell: pwsh
+        run: |
+          if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = $env:ANDROID_SDK_ROOT }
+          "ANDROID_HOME=$env:ANDROID_HOME" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $sdkm = Join-Path $env:ANDROID_HOME 'cmdline-tools/latest/bin/sdkmanager.bat'
+          ("y`n" * 20) | & $sdkm --licenses | Out-Null
+          & $sdkm --install 'ndk;27.2.12479018' 'platforms;android-36' 'build-tools;36.1.0' | Out-Host
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) { choco install ninja -y --no-progress | Out-Host }
+          python -m pip install --quiet zstandard
+
+      - name: Bootstrap (components and native libraries)
+        shell: pwsh
+        run: ./tools/bootstrap.ps1
+
+      - name: Browser-login helper (built from source, as the README asks)
+        shell: bash
+        run: bash tools/wow-session-bridge/build_dsf.sh "$(cygpath -u "$RUNNER_TEMP")/toolchains"
+
+      - name: Build the test APK
+        shell: pwsh
+        env:
+          # the public TEST key (tools/test-signing/README.md): every test build signed the same, so each installs over the last
+          WC_KEYSTORE: ${{ github.workspace }}/tools/test-signing/dsforever-test.jks
+          WC_KEYSTORE_PASS: dsforevertest
+          WC_KEY_ALIAS: dsftest
+          WC_KEY_PASS: dsforevertest
+        run: ./gradlew.bat :app:assembleModernDebug -PdsfTest=1 --no-daemon
+
+      - name: Publish it as a pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/modern/debug/*.apk | head -n 1)
+          OUT="DS-Forever-Test-${GITHUB_RUN_NUMBER}.apk"
+          cp "$APK" "$OUT"
+          echo "APK: $OUT  size $(stat -c %s "$OUT")"
+          gh release create "test-${GITHUB_RUN_NUMBER}" "$OUT" --prerelease --target "$GITHUB_SHA" \
+            --title "DS Forever Test ${GITHUB_RUN_NUMBER} (LevelSmith)" \
+            --notes "A test build of DS Forever with LevelSmith's guide card and its Settings > Add-ons entry. It installs beside the real DS Forever (its own app, \"DS Forever Test\") and does not update itself."

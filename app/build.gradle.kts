@@ -50,6 +50,11 @@ android {
     defaultConfig {
         // DS Forever (S5, the user 2026-10-08: "(a) Become 'DS Forever'"): THE one app, installed over the old DS Forever app
         applicationId = "app.dsforever.companion"
+        // A SIDE-BY-SIDE TEST BUILD (-PdsfTest=1; LevelSmith's fork builds it in GitHub Actions): its own package and name, so it
+        // installs beside the real DS Forever and never replaces it, and no self-update (that would offer the real app's APK)
+        val dsfTest = (findProperty("dsfTest") as String?) == "1"
+        if (dsfTest) applicationId = "app.dsforever.companion.test"
+        manifestPlaceholders["appLabel"] = if (dsfTest) "DS Forever Test" else "@string/app_name"
 
         minSdk = 26
 
@@ -62,7 +67,7 @@ android {
         buildConfigField("boolean", "GOLD", "false")
         // DS Forever's self-update (Track C, the user's rulings 2026-10-12): the PUBLIC release repo "owner/repo" whose latest GitHub
         // release carries DS-Forever-<version>.apk. Empty = no repo yet: the update check says so and does nothing. No token, ever.
-        buildConfigField("String", "DSF_RELEASE_REPO", "\"Jreese702/DS-Forever\"")
+        buildConfigField("String", "DSF_RELEASE_REPO", if (dsfTest) "\"\"" else "\"Jreese702/DS-Forever\"")
         val iconValue = "@mipmap/ic_launcher"
         val iconRoundValue = "@mipmap/ic_launcher_round"
         manifestPlaceholders.putAll(
